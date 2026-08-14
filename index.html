@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>近期熱門投資標的與市場趨勢分析報告 | 互動資訊圖表</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            purple: '#8b5cf6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e',
+                            cyan: '#06b6d4',
+                            indigo: '#6366f1'
+                        },
+                        darkbg: '#0b0f19',
+                        cardbg: '#161e2e'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            scroll-behavior: smooth;
+        }
+
+        .glass-panel {
+            background: rgba(22, 30, 46, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-hover:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 10px 30px -10px rgba(14, 165, 233, 0.2);
+            transform: translateY(-2px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gradient-text-cyan {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-text-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-text-emerald {
+            background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .animate-pulse-subtle {
+            animation: pulse-subtle 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#0b0f19] text-slate-100 pb-16 selection:bg-cyan-500 selection:text-white">
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-800/80 px-4 lg:px-8 py-3.5 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid me-0.5 fa-chart-line text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-wide text-white">市場趨勢與熱門標的</h1>
+                    <p class="text-xs text-slate-400">全球資產全景視覺化與策略報告</p>
+                </div>
+            </div>
+
+            <nav class="flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm text-slate-300">
+                <a href="#overview" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-cyan-400 transition">市場概覽</a>
+                <a href="#pillars" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-cyan-400 transition">六大核心主軸</a>
+                <a href="#ticker-matrix" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-cyan-400 transition">標的總覽表</a>
+                <a href="#portfolio-sim" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-cyan-400 transition">配置試算器</a>
+                <a href="#risk-guide" class="px-3 py-1.5 rounded-lg hover:bg-slate-800 hover:text-cyan-400 transition">策略指引</a>
+            </nav>
+
+            <div class="hidden lg:flex items-center gap-2 text-xs text-slate-400 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>趨勢更新：AI擴散 / 多軌發展</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden py-12 lg:py-16 px-4 border-b border-slate-800/50 bg-gradient-to-b from-slate-900/80 via-[#0b0f19] to-[#0b0f19]">
+        <!-- Background Glow FX -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/3 right-10 w-[300px] h-[300px] bg-purple-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-medium mb-4">
+                <i class="fa-solid fa-bolt text-cyan-400"></i>
+                <span>2026 最新全球投資趨勢分析</span>
+            </div>
+
+            <h2 class="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4 leading-tight">
+                近期熱門投資標的與<span class="gradient-text-cyan">市場趨勢報告</span>
+            </h2>
+
+            <p class="max-w-3xl mx-auto text-slate-300 text-sm md:text-base leading-relaxed mb-8">
+                隨著全球科技革命與總體經濟環境演變，當前投資市場呈現<strong class="text-cyan-400 font-semibold">「AI 核心擴散、基礎建設拉動、避險資產抬頭、股債平衡」</strong>的多軌發展主軸。
+            </p>
+
+            <!-- Quick Key Metrics Bar -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto text-left">
+                <div class="glass-panel p-4 rounded-xl border border-slate-800">
+                    <div class="text-xs text-slate-400 mb-1"><i class="fa-solid fa-microchip text-cyan-400 mr-1.5"></i>成長主引擎</div>
+                    <div class="text-lg font-bold text-white">AI & 半導體</div>
+                    <div class="text-[11px] text-cyan-400 mt-1">算力 / CoWoS / HBM</div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border border-slate-800">
+                    <div class="text-xs text-slate-400 mb-1"><i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i>二階受惠族群</div>
+                    <div class="text-lg font-bold text-white">電力與電網基建</div>
+                    <div class="text-[11px] text-amber-400 mt-1">重電 / 液冷 / 核能</div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border border-slate-800">
+                    <div class="text-xs text-slate-400 mb-1"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1.5"></i>防禦避險腳位</div>
+                    <div class="text-lg font-bold text-white">貴金屬 & 國防</div>
+                    <div class="text-[11px] text-emerald-400 mt-1">黃金 / 白銀 / 航太</div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border border-slate-800">
+                    <div class="text-xs text-slate-400 mb-1"><i class="fa-solid fa-scale-balanced text-indigo-400 mr-1.5"></i>穩健現金底座</div>
+                    <div class="text-lg font-bold text-white">債券 & 大盤ETF</div>
+                    <div class="text-[11px] text-indigo-400 mt-1">投資級債 / 高股息</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 1: Executive Overview & Radar Analysis -->
+    <section id="overview" class="max-w-7xl mx-auto px-4 py-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div>
+                <h3 class="text-2xl font-bold text-white flex items-center gap-2.5">
+                    <span class="w-2.5 h-7 bg-cyan-500 rounded-full inline-block"></span>
+                    市場趨勢綜覽與主題比較
+                </h3>
+                <p class="text-sm text-slate-400 mt-1">評估六大投資主軸在風險、報酬、殖利率與地緣避險等多維度的戰略定位</p>
+            </div>
+            <div class="text-xs text-slate-400 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+                <i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> 點擊下方圖表可放大視覺評級
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Radar Chart Card -->
+            <div class="lg:col-span-6 glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col items-center justify-center min-h-[380px]">
+                <h4 class="text-sm font-semibold text-slate-300 mb-2 self-start flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-cyan-400"></i> 六大主軸戰略維度雷達分析
+                </h4>
+                <div class="w-full h-[300px] relative flex items-center justify-center">
+                    <canvas id="themeRadarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Investment Theme Highlights Summary -->
+            <div class="lg:col-span-6 space-y-3">
+                <div class="glass-panel p-4 rounded-xl border-l-4 border-l-cyan-500 flex items-start gap-3">
+                    <div class="p-2 bg-cyan-500/10 text-cyan-400 rounded-lg text-lg"><i class="fa-solid fa-microchip"></i></div>
+                    <div>
+                        <h5 class="text-sm font-bold text-white">1. AI & 半導體核心供應鏈</h5>
+                        <p class="text-xs text-slate-300 mt-1">成長動能最強勁，算力爆發直接帶動，具極高軟硬體生態系護城河，但波動性與集中度較高。</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl border-l-4 border-l-amber-500 flex items-start gap-3">
+                    <div class="p-2 bg-amber-500/10 text-amber-400 rounded-lg text-lg"><i class="fa-solid fa-plug"></i></div>
+                    <div>
+                        <h5 class="text-sm font-bold text-white">2. 電力、電網與能源基建</h5>
+                        <p class="text-xs text-slate-300 mt-1">AI資料中心產生的龐大電力缺口，轉化為電網更新、水冷/液冷散熱與核能的實體需求。</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl border-l-4 border-l-indigo-500 flex items-start gap-3">
+                    <div class="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg text-lg"><i class="fa-solid fa-plane-lock"></i></div>
+                    <div>
+                        <h5 class="text-sm font-bold text-white">3. 國防防衛與航太高科技</h5>
+                        <p class="text-xs text-slate-300 mt-1">地緣政治風險上升，各國國防預算創高，帶動低軌衛星與軍工航太長期政府訂單保護。</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl border-l-4 border-l-yellow-500 flex items-start gap-3">
+                    <div class="p-2 bg-yellow-500/10 text-yellow-400 rounded-lg text-lg"><i class="fa-solid fa-coins"></i></div>
+                    <div>
+                        <h5 class="text-sm font-bold text-white">4. 貴金屬與避險資產</h5>
+                        <p class="text-xs text-slate-300 mt-1">央行持續購金、抗通膨與防範市場震盪必備，白銀與銅兼具工業製造與綠能雙重升浪。</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl border-l-4 border-l-emerald-500 flex items-start gap-3">
+                    <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg text-lg"><i class="fa-solid fa-building-columns"></i></div>
+                    <div>
+                        <h5 class="text-sm font-bold text-white">5. 高評級債券與固定收益</h5>
+                        <p class="text-xs text-slate-300 mt-1">平穩/降息週期下鎖定高殖利率，投資等級公司債與中短期美債提供優異的下檔保護。</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl border-l-4 border-l-purple-500 flex items-start gap-3">
+                    <div class="p-2 bg-purple-500/10 text-purple-400 rounded-lg text-lg"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div>
+                        <h5 class="text-sm font-bold text-white">6. 大盤市值型與高股息 ETF</h5>
+                        <p class="text-xs text-slate-300 mt-1">核心長期底座，貼近整體經濟成長並提供穩定現金流，為投資組合複利的「鎮山之寶」。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: The Six Hot Investment Pillars Detailed Breakdown -->
+    <section id="pillars" class="max-w-7xl mx-auto px-4 py-12 border-t border-slate-800/80">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <h3 class="text-2xl md:text-3xl font-bold text-white">六大熱門投資主軸與標的全解析</h3>
+            <p class="text-sm text-slate-400 mt-2">深入剖析市場關注度最高的產業鏈、熱門關鍵字與美台兩地代表性個股及 ETF</p>
+        </div>
+
+        <!-- Pillars Filter Grid / Dynamic Tabs -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Card 1 -->
+            <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden border border-slate-800">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-cyan-500/10 rounded-bl-full pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-semibold">主軸一 · 成長龍頭</span>
+                        <i class="fa-solid fa-server text-cyan-400 text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-2">AI 與半導體核心供應鏈</h4>
+                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                        AI 算力需求引領全球股市，重點已從單一晶片延伸至整體硬體與軟體生態系。
+                    </p>
+
+                    <!-- Keywords -->
+                    <div class="mb-5">
+                        <div class="text-[11px] text-slate-400 mb-1.5 font-medium">熱門關鍵字：</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="bg-slate-800 text-cyan-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">算力</span>
+                            <span class="bg-slate-800 text-cyan-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">HBM 高頻寬記憶體</span>
+                            <span class="bg-slate-800 text-cyan-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">CoWoS 先進封裝</span>
+                            <span class="bg-slate-800 text-cyan-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">伺服器整櫃系統</span>
+                        </div>
+                    </div>
+
+                    <!-- Tickers -->
+                    <div class="space-y-3">
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="text-xs font-bold text-cyan-400 mb-1">重點個股標的：</div>
+                            <ul class="text-xs text-slate-300 space-y-1.5">
+                                <li><strong class="text-white">輝達 (NVDA)</strong>：AI 算力龍頭，CUDA 軟體生態系護城河。</li>
+                                <li><strong class="text-white">台積電 (2330 / TSM)</strong>：晶圓代工龍頭，握先進製程與 CoWoS 產能。</li>
+                                <li><strong class="text-white">美光 (MU)</strong>：受惠 AI 伺服器極高 HBM 記憶體需求。</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="text-xs font-bold text-cyan-400 mb-1">熱門 ETF 標的：</div>
+                            <div class="text-xs text-slate-300">
+                                <p><span class="text-slate-400">美股：</span>SMH、SOXX、QQQ</p>
+                                <p class="mt-0.5"><span class="text-slate-400">台股：</span>00830 (國泰費半)、00891 (中信關鍵半導體)、00941 (中信上游半導體)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden border border-slate-800">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-bl-full pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold">主軸二 · 二次受惠</span>
+                        <i class="fa-solid fa-bolt text-amber-400 text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-2">電力、電網與能源基建</h4>
+                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                        AI 資料中心巨大耗電量創造巨大「能源缺口」，使電力、儲能與冷卻技術躍升熱門浪潮。
+                    </p>
+
+                    <!-- Keywords -->
+                    <div class="mb-5">
+                        <div class="text-[11px] text-slate-400 mb-1.5 font-medium">熱門關鍵字：</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="bg-slate-800 text-amber-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">Hyperscalers 資料中心</span>
+                            <span class="bg-slate-800 text-amber-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">液冷散熱</span>
+                            <span class="bg-slate-800 text-amber-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">重電設備</span>
+                            <span class="bg-slate-800 text-amber-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">核能 / 綠能</span>
+                        </div>
+                    </div>
+
+                    <!-- Tickers -->
+                    <div class="space-y-3">
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="text-xs font-bold text-amber-400 mb-1">產業亮點與趨勢：</div>
+                            <ul class="text-xs text-slate-300 space-y-1">
+                                <li>• <strong class="text-white">重電電網更新：</strong>變壓器與強韌電網系統需求殷切。</li>
+                                <li>• <strong class="text-white">散熱冷卻升級：</strong>高功耗晶片全面帶動水冷/液冷浪潮。</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="text-xs font-bold text-amber-400 mb-1">重點個股標的方向：</div>
+                            <div class="text-xs text-slate-300">
+                                <p><span class="text-slate-400">美股：</span>GE Vernova、Eaton、核能與能源巨擘</p>
+                                <p class="mt-0.5"><span class="text-slate-400">台股：</span>重電四雄（華城、士電、亞力、中興電）、散熱族群（奇鋐、雙鴻）</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden border border-slate-800">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-indigo-500/10 rounded-bl-full pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold">主軸三 · 防禦成長</span>
+                        <i class="fa-solid fa-satellite text-indigo-400 text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-2">國防防衛與航太高科技</h4>
+                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                        地緣政治情勢持續緊張，各國國防預算創高，推升軍工、航太與低軌衛星產業快速發展。
+                    </p>
+
+                    <!-- Keywords -->
+                    <div class="mb-5">
+                        <div class="text-[11px] text-slate-400 mb-1.5 font-medium">熱門關鍵字：</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="bg-slate-800 text-indigo-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">低軌衛星</span>
+                            <span class="bg-slate-800 text-indigo-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">航太防衛</span>
+                            <span class="bg-slate-800 text-indigo-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">國防供應鏈</span>
+                            <span class="bg-slate-800 text-indigo-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">太空經濟</span>
+                        </div>
+                    </div>
+
+                    <!-- Tickers -->
+                    <div class="space-y-3">
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="text-xs font-bold text-indigo-400 mb-1">熱門 ETF 標的：</div>
+                            <ul class="text-xs text-slate-300 space-y-2">
+                                <li class="flex items-start gap-1.5">
+                                    <span class="text-indigo-400 font-bold">•</span>
+                                    <div><strong class="text-white">00965 (元大航太防衛科技)</strong>：聚焦全球航太與軍工防衛巨擘。</div>
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <span class="text-indigo-400 font-bold">•</span>
+                                    <div><strong class="text-white">00910 (第一金太空衛星)</strong>：專注低軌衛星與通訊設備商機。</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden border border-slate-800">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-yellow-500/10 rounded-bl-full pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-2.5 py-1 rounded-full bg-yellow-500/20 text-yellow-300 text-xs font-semibold">主軸四 · 避險抗通膨</span>
+                        <i class="fa-solid fa-gem text-yellow-400 text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-2">避險與貴金屬資產</h4>
+                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                        全球央行持續購金、地緣不確定性與通膨風險推升貴金屬，成為多元配置防衛要角。
+                    </p>
+
+                    <!-- Keywords -->
+                    <div class="mb-5">
+                        <div class="text-[11px] text-slate-400 mb-1.5 font-medium">重點資產屬性：</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="bg-slate-800 text-yellow-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">黃金 (避險貨幣)</span>
+                            <span class="bg-slate-800 text-yellow-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">白銀 (工業/避險)</span>
+                            <span class="bg-slate-800 text-yellow-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">銅 (電網/EV極致需求)</span>
+                        </div>
+                    </div>
+
+                    <!-- Tickers -->
+                    <div class="space-y-3">
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="text-xs font-bold text-yellow-400 mb-1">熱門商品/原物料 ETF：</div>
+                            <div class="grid grid-cols-2 gap-2 text-xs text-slate-300">
+                                <div class="p-2 rounded bg-slate-800/50">
+                                    <span class="text-yellow-300 font-semibold block">00635U</span>
+                                    <span>期元大 S&P 黃金</span>
+                                </div>
+                                <div class="p-2 rounded bg-slate-800/50">
+                                    <span class="text-yellow-300 font-semibold block">00708L</span>
+                                    <span>期元大 S&P 黃金正2</span>
+                                </div>
+                                <div class="p-2 rounded bg-slate-800/50">
+                                    <span class="text-yellow-300 font-semibold block">00738U</span>
+                                    <span>期元大道瓊白銀</span>
+                                </div>
+                                <div class="p-2 rounded bg-slate-800/50">
+                                    <span class="text-yellow-300 font-semibold block">00763U</span>
+                                    <span>期街口道瓊銅</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden border border-slate-800">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 rounded-bl-full pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">主軸五 · 鎖定殖利率</span>
+                        <i class="fa-solid fa-vault text-emerald-400 text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-2">高評級債券與固定收益</h4>
+                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                        利率環境進入平穩或降息週期，投資人布局債券鎖定高殖利率並降低股市波動風險。
+                    </p>
+
+                    <!-- Keywords -->
+                    <div class="mb-5">
+                        <div class="text-[11px] text-slate-400 mb-1.5 font-medium">熱門關鍵字：</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="bg-slate-800 text-emerald-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">投資等級公司債 (IG)</span>
+                            <span class="bg-slate-800 text-emerald-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">中短期美債</span>
+                            <span class="bg-slate-800 text-emerald-300 text-[11px] px-2 py-0.5 rounded-md border border-slate-700">優選非投等債</span>
+                        </div>
+                    </div>
+
+                    <!-- Tickers -->
+                    <div class="space-y-3">
+                        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                            <div class="text-xs font-bold text-emerald-400 mb-1">熱門 ETF 標的：</div>
+                            <ul class="text-xs text-slate-300 space-y-1.5">
+                                <li><strong class="text-white">美公債 ETF：</strong>TLT、IEF (美股) 或台股掛牌美債 20年/20+</li>
+                                <li><strong class="text-white">00724B：</strong>群益投資級金融債 (高安全性與收益)</li>
+                                <li><strong class="text-white">00953B：</strong>群益優選非投等債 (強化現金殖利率)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden border border-slate-800">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-purple-500/10 rounded-bl-full pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-semibold">主軸六 · 穩健底座</span>
+                        <i class="fa-solid fa-layer-group text-purple-400 text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-2">大盤市值型與高股息 ETF</h4>
+                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                        長期複利或追求穩健現金流的投資人首選，為資產組合中最具規模的國民熱門標的。
+                    </p>
+
+                    <!-- Dynamic Table Summary inside card -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-slate-400">
+                                    <th class="py-1.5 font-medium">分類</th>
+                                    <th class="py-1.5 font-medium">代表標的</th>
+                                    <th class="py-1.5 font-medium">投資特點</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60 text-slate-300">
+                                <tr>
+                                    <td class="py-2 font-semibold text-purple-300">台股市值</td>
+                                    <td class="py-2">0050<br>006208</td>
+                                    <td class="py-2 text-[11px]">貼近整體經濟，重押半導體龍頭</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 font-semibold text-purple-300">美股市值</td>
+                                    <td class="py-2">VOO<br>IVV</td>
+                                    <td class="py-2 text-[11px]">分散投資美國 500 大企業，適合定期定額</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 font-semibold text-purple-300">台股高股息</td>
+                                    <td class="py-2">00878<br>0056</td>
+                                    <td class="py-2 text-[11px]">穩定現金流，兼具防禦性與 ESG 篩選</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Section 3: Ticker & ETF Master Matrix (Search & Filter) -->
+    <section id="ticker-matrix" class="max-w-7xl mx-auto px-4 py-12 border-t border-slate-800/80">
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+            <div>
+                <h3 class="text-2xl font-bold text-white flex items-center gap-2.5">
+                    <span class="w-2.5 h-7 bg-indigo-500 rounded-full inline-block"></span>
+                    熱門標的速查矩陣
+                </h3>
+                <p class="text-sm text-slate-400 mt-1">依市場類型與投資屬性快速檢索報告中出現的所有關鍵個股與 ETF</p>
+            </div>
+
+            <!-- Search and Filter Controls -->
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="tickerSearch" placeholder="搜尋代號或名稱 (如 2330, NVDA)..." 
+                           class="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto overflow-x-auto">
+                    <button onclick="filterMatrix('all')" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500 text-white transition">全部</button>
+                    <button onclick="filterMatrix('tw')" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">台股/台掛牌</button>
+                    <button onclick="filterMatrix('us')" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">美股原股</button>
+                    <button onclick="filterMatrix('etf')" class="matrix-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">ETF 類別</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900/90 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[11px]">
+                            <th class="py-3.5 px-4 font-semibold">代碼 / 名稱</th>
+                            <th class="py-3.5 px-4 font-semibold">所屬核心主軸</th>
+                            <th class="py-3.5 px-4 font-semibold">市場別</th>
+                            <th class="py-3.5 px-4 font-semibold">資產類型</th>
+                            <th class="py-3.5 px-4 font-semibold">戰略投資特點說明</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrixTableBody" class="divide-y divide-slate-800/60 text-slate-300">
+                        <!-- JS populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Interactive Portfolio Allocation Simulator (60/40 Strategy) -->
+    <section id="portfolio-sim" class="max-w-7xl mx-auto px-4 py-12 border-t border-slate-800/80">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <!-- Left Info Panel -->
+            <div class="lg:col-span-5 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-medium">
+                    <i class="fa-solid fa-sliders text-indigo-400"></i>
+                    <span>動態試算模組</span>
+                </div>
+                <h3 class="text-2xl md:text-3xl font-bold text-white leading-tight">
+                    資產配置與風險<span class="gradient-text-emerald">模擬調配器</span>
+                </h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    報告特別強調：<strong class="text-emerald-400">「避免過度集中、採用 60/40 股債防禦配置」</strong>。透過下方滑桿調整您的投資比重，即時檢視資產組合的預期風險、殖利率屬性與情境表現！
+                </p>
+
+                <!-- Recommendation Box -->
+                <div id="allocRecommendation" class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2 text-xs">
+                    <div class="flex items-center justify-between font-bold text-cyan-400">
+                        <span><i class="fa-solid fa-robot mr-1.5"></i>配置診斷建議</span>
+                        <span id="allocScoreBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">標準股債平衡</span>
+                    </div>
+                    <p id="allocAdviceText" class="text-slate-300 leading-relaxed">
+                        目前配置符合 60/40 建議黃金比例，能兼顧科技成長爆發力，同時具備債券與貴金屬的防禦下檔保護。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Interactive Simulator Panel -->
+            <div class="lg:col-span-7 glass-panel p-6 rounded-2xl border border-slate-800">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6 items-center">
+                    <!-- Chart View -->
+                    <div class="w-full h-48 relative flex items-center justify-center">
+                        <canvas id="portfolioDoughnutChart"></canvas>
+                    </div>
+
+                    <!-- Computed Summary Metrics -->
+                    <div class="space-y-3 bg-slate-900/80 p-4 rounded-xl border border-slate-800 text-xs">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <span class="text-slate-400">預估資產風險評級</span>
+                            <span id="metricRisk" class="font-bold text-amber-400">中等偏高 (Moderate-High)</span>
+                        </div>
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <span class="text-slate-400">預估現金殖利率屬性</span>
+                            <span id="metricYield" class="font-bold text-emerald-400">約 3.8% ~ 4.5%</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400">地緣/回檔防禦係數</span>
+                            <span id="metricDefense" class="font-bold text-cyan-400">高 (High Defense)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Range Sliders -->
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-cyan-400"><i class="fa-solid fa-microchip mr-1"></i>1. AI 與半導體 / 科技成長</span>
+                            <span id="valAI" class="text-white">35%</span>
+                        </div>
+                        <input type="range" id="sliderAI" min="0" max="100" value="35" class="w-full accent-cyan-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-amber-400"><i class="fa-solid fa-bolt mr-1"></i>2. 電力基建 / 國防防衛</span>
+                            <span id="valInfra" class="text-white">15%</span>
+                        </div>
+                        <input type="range" id="sliderInfra" min="0" max="100" value="15" class="w-full accent-amber-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-purple-400"><i class="fa-solid fa-layer-group mr-1"></i>3. 大盤市值 / 高股息 ETF</span>
+                            <span id="valEquity" class="text-white">20%</span>
+                        </div>
+                        <input type="range" id="sliderEquity" min="0" max="100" value="20" class="w-full accent-purple-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-emerald-400"><i class="fa-solid fa-vault mr-1"></i>4. 高評級債券與固定收益</span>
+                            <span id="valBonds" class="text-white">20%</span>
+                        </div>
+                        <input type="range" id="sliderBonds" min="0" max="100" value="20" class="w-full accent-emerald-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-yellow-400"><i class="fa-solid fa-gem mr-1"></i>5. 黃金與貴金屬避險</span>
+                            <span id="valGold" class="text-white">10%</span>
+                        </div>
+                        <input type="range" id="sliderGold" min="0" max="100" value="10" class="w-full accent-yellow-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Reset Ratio Button -->
+                <div class="mt-6 flex justify-end">
+                    <button onclick="resetSliders()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> 重設為報告建議預設值 (70股/30債金)
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Section 5: Key Strategic Takeaways & Guidelines -->
+    <section id="risk-guide" class="max-w-7xl mx-auto px-4 py-12 border-t border-slate-800/80">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <h3 class="text-2xl md:text-3xl font-bold text-white">💡 綜合投資配置建議與風險提醒</h3>
+            <p class="text-sm text-slate-400 mt-2">三大金科玉律，引導資金在波動市場中穩健增長</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Strategy Card 1 -->
+            <div class="glass-panel p-6 rounded-2xl border border-slate-800 relative flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl mb-4 border border-rose-500/20">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-rose-400 tracking-wider uppercase">原則 1</span>
+                    <h4 class="text-lg font-bold text-white mt-1 mb-3">避免單一產業過度集中</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        AI 與半導體雖然成長爆發力高，但持股重疊度也極高（例如同時買進 QQQ 與 SMH，成分股多重重疊）。投資人需留意單一產業過度曝險的隱形槓桿。
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2">
+                    <i class="fa-solid fa-shield text-rose-400"></i>
+                    <span>建議：檢視標的成分股重疊度</span>
+                </div>
+            </div>
+
+            <!-- Strategy Card 2 -->
+            <div class="glass-panel p-6 rounded-2xl border border-slate-800 relative flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4 border border-emerald-500/20">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-emerald-400 tracking-wider uppercase">原則 2</span>
+                    <h4 class="text-lg font-bold text-white mt-1 mb-3">股債靈活搭配（如 60/40 策略）</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        以大盤/科技股作為核心成長主力（60%），配合中短期債券或貴金屬作為防守性資產（40%），能在市場遭遇地緣或修正衝擊時，有效緩衝波動。
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2">
+                    <i class="fa-solid fa-anchor text-emerald-400"></i>
+                    <span>建議：定期進行再平衡（Rebalancing）</span>
+                </div>
+            </div>
+
+            <!-- Strategy Card 3 -->
+            <div class="glass-panel p-6 rounded-2xl border border-slate-800 relative flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xl mb-4 border border-cyan-500/20">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-cyan-400 tracking-wider uppercase">原則 3</span>
+                    <h4 class="text-lg font-bold text-white mt-1 mb-3">定期定額分批布局降成本</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        熱門科技與基建標的往往處於歷史高位或短線波動劇烈。採用定期定額與逢低加碼，可有效均化持股成本，降低「擇時入場」的心理壓力。
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                    <span>建議：克服追高焦慮，長線持有複利</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 pt-8 border-t border-slate-800/60 text-center text-xs text-slate-500">
+        <p class="mb-2">近期熱門投資標的與市場趨勢分析報告 · 互動資訊圖表</p>
+        <p class="text-[11px]">免責聲明：本資訊圖表所含之資料與標的僅供參考，不構成任何投資建議或買賣邀約。投資人應獨立評估風險並自負盈虧。</p>
+    </footer>
+
+    <script>
+        // Data Matrix Definition for Tickers & ETFs
+        const masterTickers = [
+            // AI & Semiconductor
+            { code: "NVDA", name: "輝達 (NVIDIA)", theme: "AI與半導體", market: "us", type: "stock", desc: "全球 AI 算力晶片霸主，憑藉 CUDA 軟體生態系享有高護城河。" },
+            { code: "TSM / 2330", name: "台積電", theme: "AI與半導體", market: "tw", type: "stock", desc: "全球晶圓代工龍頭，掌握最先進製程與 CoWoS 封裝產能。" },
+            { code: "MU", name: "美光 (Micron)", theme: "AI與半導體", market: "us", type: "stock", desc: "受惠 AI 伺服器對 HBM 高頻寬記憶體的爆發性需求。" },
+            { code: "SMH", name: "VanEck 半導體 ETF", theme: "AI與半導體", market: "us", type: "etf", desc: "重押半導體龍頭企業，高成長爆發力。" },
+            { code: "SOXX", name: "iShares 半導體 ETF", theme: "AI與半導體", market: "us", type: "etf", desc: "追蹤費城半導體指數，廣泛涵蓋半導體供應鏈。" },
+            { code: "QQQ", name: "Invesco 那斯達克100 ETF", theme: "AI與半導體", market: "us", type: "etf", desc: "涵蓋大型科技龍頭，為科技股權威基準。" },
+            { code: "00830", name: "國泰費城半導體", theme: "AI與半導體", market: "tw", type: "etf", desc: "台股掛牌追蹤費半指數之熱門門戶 ETF。" },
+            { code: "00891", name: "中信關鍵半導體", theme: "AI與半導體", market: "tw", type: "etf", desc: "聚焦台灣半導體上中下游關鍵龍頭企業。" },
+            { code: "00941", name: "中信上游半導體", theme: "AI與半導體", market: "tw", type: "etf", desc: "鎖定全球半導體設備與關鍵關鍵材料上游供應商。" },
+
+            // Infrastructure & Power
+            { code: "GE Vernova", name: "GE Vernova", theme: "電力與基建", market: "us", type: "stock", desc: "全球能源與電網設備龍頭，受惠強韌電網更新。" },
+            { code: "Eaton", name: "伊頓 (Eaton)", theme: "電力與基建", market: "us", type: "stock", desc: "智能電力管理巨擘，資料中心電網硬體要角。" },
+            { code: "華城/士電/亞力/中興電", name: "台股重電四雄", theme: "電力與基建", market: "tw", type: "stock", desc: "受惠變壓器外銷美國與台電強韌電網計畫。" },
+            { code: "奇鋐/雙鴻", name: "散熱雙雄", theme: "電力與基建", market: "tw", type: "stock", desc: "水冷與液冷散熱模組領導廠商，晶片功耗升級最大受惠者。" },
+
+            // Defense & Aerospace
+            { code: "00965", name: "元大航太防衛科技", theme: "國防與航太", market: "tw", type: "etf", desc: "聚焦全球軍工國防與航太供應鏈巨擘。" },
+            { code: "00910", name: "第一金太空衛星", theme: "國防與航太", market: "tw", type: "etf", desc: "關注低軌衛星、太空通訊與地面設備商機。" },
+
+            // Precious Metals & Commodities
+            { code: "00635U", name: "期元大 S&P 黃金", theme: "貴金屬避險", market: "tw", type: "etf", desc: "原型黃金 ETF，具強烈避險價值與貨幣屬性。" },
+            { code: "00708L", name: "期元大 S&P 黃金正2", theme: "貴金屬避險", market: "tw", type: "etf", desc: "黃金槓桿型 ETF，適合短期避險操作。" },
+            { code: "00738U", name: "期元大道瓊白銀", theme: "貴金屬避險", market: "tw", type: "etf", desc: "追蹤白銀價格，兼具避險與工業需求。" },
+            { code: "00763U", name: "期街口道瓊銅", theme: "貴金屬避險", market: "tw", type: "etf", desc: "受惠 AI 資料中心電網建設與電動車需求。" },
+
+            // Fixed Income & Bonds
+            { code: "TLT / IEF", name: "美債20年 / 美債7-10年 ETF", theme: "高評級債券", market: "us", type: "etf", desc: "美國長短期公債，對利率敏感，降息週期首選。" },
+            { code: "00724B", name: "群益投資級金融債", theme: "高評級債券", market: "tw", type: "etf", desc: "大型金融機構債券，違約率低且收益穩健。" },
+            { code: "00953B", name: "群益優選非投等債", theme: "高評級債券", market: "tw", type: "etf", desc: "鎖定高收益屬性，提供強勁現金流。" },
+
+            // Broad Market & High Dividend
+            { code: "0050", name: "元大台灣50", theme: "大盤與高股息", market: "tw", type: "etf", desc: "台股市值型旗艦，貼近整體經濟成長。" },
+            { code: "006208", name: "富邦台50", theme: "大盤與高股息", market: "tw", type: "etf", desc: "低總費用率台股市值型標的。" },
+            { code: "VOO / IVV", name: "Vanguard / iShares S&P 500 ETF", theme: "大盤與高股息", market: "us", type: "etf", desc: "美股大盤核心，長期定期定額首選。" },
+            { code: "00878", name: "國泰永續高股息", theme: "大盤與高股息", market: "tw", type: "etf", desc: "結合 ESG 篩選與穩定現金流之國民 ETF。" },
+            { code: "0056", name: "元大高股息", theme: "大盤與高股息", market: "tw", type: "etf", desc: "歷史最悠久高股息，預測未來高殖利率。" }
+        ];
+
+        let activeFilter = 'all';
+
+        // Render Table Matrix
+        function renderMatrix() {
+            const tbody = document.getElementById('matrixTableBody');
+            const search = document.getElementById('tickerSearch').value.toLowerCase().trim();
+
+            const filtered = masterTickers.filter(item => {
+                // Market/type filter
+                let passFilter = true;
+                if (activeFilter === 'tw') passFilter = item.market === 'tw';
+                if (activeFilter === 'us') passFilter = item.market === 'us';
+                if (activeFilter === 'etf') passFilter = item.type === 'etf';
+
+                // Search query
+                let passSearch = true;
+                if (search) {
+                    passSearch = item.code.toLowerCase().includes(search) || 
+                                 item.name.toLowerCase().includes(search) || 
+                                 item.theme.toLowerCase().includes(search) ||
+                                 item.desc.toLowerCase().includes(search);
+                }
+
+                return passFilter && passSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">未找到符合條件的標的，請更換搜尋關鍵字。</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr class="hover:bg-slate-800/40 transition-colors">
+                    <td class="py-3 px-4 font-bold text-white">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] rounded ${item.type === 'etf' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-cyan-500/20 text-cyan-300'}">${item.type.toUpperCase()}</span>
+                            <span>${item.code}</span>
+                        </div>
+                        <div class="text-[11px] font-normal text-slate-400 mt-0.5">${item.name}</div>
+                    </td>
+                    <td class="py-3 px-4 text-cyan-400 font-medium">${item.theme}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] ${item.market === 'tw' ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' : 'bg-blue-500/10 text-blue-300 border border-blue-500/20'}">
+                            ${item.market === 'tw' ? '台股/台掛牌' : '美股原股'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 capitalize text-slate-300">${item.type === 'etf' ? '指數型基金 (ETF)' : '個別公司股票'}</td>
+                    <td class="py-3 px-4 text-slate-300 max-w-xs leading-relaxed text-[11px]">${item.desc}</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterMatrix(type) {
+            activeFilter = type;
+            document.querySelectorAll('.matrix-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-cyan-500', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+            event.target.classList.add('bg-cyan-500', 'text-white');
+            event.target.classList.remove('text-slate-400');
+            renderMatrix();
+        }
+
+        document.getElementById('tickerSearch').addEventListener('input', renderMatrix);
+
+        let radarChartInstance = null;
+        let doughnutChartInstance = null;
+
+        function initCharts() {
+            // Radar Chart for Theme Assessment
+            const ctxRadar = document.getElementById('themeRadarChart').getContext('2d');
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['成長爆發力', '現金殖利率', '下檔防禦力', '地緣避險屬性', '長期穩健度'],
+                    datasets: [
+                        {
+                            label: 'AI與半導體',
+                            data: [95, 30, 40, 20, 80],
+                            borderColor: '#06b6d4',
+                            backgroundColor: 'rgba(6, 182, 212, 0.15)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: '電力與基建',
+                            data: [85, 55, 60, 40, 75],
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: '高評級債券',
+                            data: [30, 85, 90, 60, 85],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: '黃金與貴金屬',
+                            data: [50, 10, 85, 95, 70],
+                            borderColor: '#eab308',
+                            backgroundColor: 'rgba(234, 179, 8, 0.15)',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            pointLabels: {
+                                color: '#94a3b8',
+                                font: { size: 11, family: 'Inter, Noto Sans TC' }
+                            },
+                            ticks: { display: false, max: 100 }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 }
+                        }
+                    }
+                }
+            });
+
+            // Doughnut Chart for Portfolio Simulator
+            const ctxDoughnut = document.getElementById('portfolioDoughnutChart').getContext('2d');
+            doughnutChartInstance = new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['AI/半導體', '電力基建/國防', '大盤/高股息', '高評級債券', '貴金屬避險'],
+                    datasets: [{
+                        data: [35, 15, 20, 20, 10],
+                        backgroundColor: [
+                            '#06b6d4', // AI Cyan
+                            '#f59e0b', // Infra Amber
+                            '#8b5cf6', // Broad Equity Purple
+                            '#10b981', // Bonds Emerald
+                            '#eab308'  // Gold Yellow
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Simulator Logic
+        function updateSimulator() {
+            const valAI = parseInt(document.getElementById('sliderAI').value);
+            const valInfra = parseInt(document.getElementById('sliderInfra').value);
+            const valEquity = parseInt(document.getElementById('sliderEquity').value);
+            const valBonds = parseInt(document.getElementById('sliderBonds').value);
+            const valGold = parseInt(document.getElementById('sliderGold').value);
+
+            // Update Labels
+            document.getElementById('valAI').innerText = valAI + '%';
+            document.getElementById('valInfra').innerText = valInfra + '%';
+            document.getElementById('valEquity').innerText = valEquity + '%';
+            document.getElementById('valBonds').innerText = valBonds + '%';
+            document.getElementById('valGold').innerText = valGold + '%';
+
+            // Chart Update
+            if (doughnutChartInstance) {
+                doughnutChartInstance.data.datasets[0].data = [valAI, valInfra, valEquity, valBonds, valGold];
+                doughnutChartInstance.update();
+            }
+
+            // Calculate Metrics
+            const totalEquity = valAI + valInfra + valEquity;
+            const totalDefensive = valBonds + valGold;
+
+            const metricRisk = document.getElementById('metricRisk');
+            const metricYield = document.getElementById('metricYield');
+            const metricDefense = document.getElementById('metricDefense');
+            const allocScoreBadge = document.getElementById('allocScoreBadge');
+            const allocAdviceText = document.getElementById('allocAdviceText');
+
+            // Dynamic logic checks
+            if (valAI > 50) {
+                metricRisk.innerText = '高 (High Volatility)';
+                metricRisk.className = 'font-bold text-rose-400';
+                allocScoreBadge.innerText = '⚠️ 科技高集中曝險';
+                allocScoreBadge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
+                allocAdviceText.innerText = '提醒：AI 與半導體佔比超過 50%，雖然具強勁成長爆發力，但當科技產業大幅修正時，將面臨極大回檔波動（違反報告集中度防禦建議）。';
+            } else if (totalDefensive < 15) {
+                metricRisk.innerText = '中高 (Aggressive)';
+                metricRisk.className = 'font-bold text-amber-400';
+                allocScoreBadge.innerText = '缺少避險下檔保護';
+                allocScoreBadge.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+                allocAdviceText.innerText = '防禦資產（債券與黃金）比重低於 15%，缺乏對抗黑天鵝事件或總體經濟降息的緩和能力。';
+            } else if (totalEquity >= 55 && totalEquity <= 75 && totalDefensive >= 25) {
+                metricRisk.innerText = '適中平衡 (Moderate-Balanced)';
+                metricRisk.className = 'font-bold text-emerald-400';
+                allocScoreBadge.innerText = '黃金 60/40 完美配比';
+                allocScoreBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+                allocAdviceText.innerText = '優良配置！兼顧科技成長爆發力，同時透過債券與貴金屬提供穩健殖利率與下檔保護。';
+            } else {
+                metricRisk.innerText = '穩健保守 (Conservative)';
+                metricRisk.className = 'font-bold text-cyan-400';
+                allocScoreBadge.innerText = '保守高殖利率屬性';
+                allocScoreBadge.className = 'px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
+                allocAdviceText.innerText = '防守資產佔比高，波動度低且擁有穩健現金流，適合追求資產保值與安定收益之投資人。';
+            }
+
+            // Yield Estimate
+            const estYield = (valAI * 0.015 + valInfra * 0.025 + valEquity * 0.045 + valBonds * 0.052 + valGold * 0.00).toFixed(1);
+            metricYield.innerText = `預估約 ${estYield}% ~ ${(parseFloat(estYield) + 0.8).toFixed(1)}%`;
+
+            // Defense Score
+            if (totalDefensive >= 35) {
+                metricDefense.innerText = '極高 (Strong Defense)';
+                metricDefense.className = 'font-bold text-emerald-400';
+            } else if (totalDefensive >= 20) {
+                metricDefense.innerText = '良好 (Good)';
+                metricDefense.className = 'font-bold text-cyan-400';
+            } else {
+                metricDefense.innerText = '偏低 (Low)';
+                metricDefense.className = 'font-bold text-rose-400';
+            }
+        }
+
+        function resetSliders() {
+            document.getElementById('sliderAI').value = 35;
+            document.getElementById('sliderInfra').value = 15;
+            document.getElementById('sliderEquity').value = 20;
+            document.getElementById('sliderBonds').value = 20;
+            document.getElementById('sliderGold').value = 10;
+            updateSimulator();
+        }
+
+        // Attach listeners
+        ['sliderAI', 'sliderInfra', 'sliderEquity', 'sliderBonds', 'sliderGold'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateSimulator);
+        });
+
+        // Window Load Initializer
+        window.onload = function() {
+            renderMatrix();
+            initCharts();
+            updateSimulator();
+        };
+    </script>
+</body>
+</html>
